@@ -769,7 +769,7 @@ function renderShared(){
   var filtered = list.filter(function(a){
     if(plat!=="all" && String(a.platform||"")!==plat) return false;
     if(q){
-      var hay = (String(a.nick||"")+" "+String(a.uid||"")).toLowerCase();
+      var hay = (String(a.nick||"")+" "+String(a.uid||"")+" "+String(a.ownerName||"")+" "+String(a.ownerId||"")).toLowerCase();
       if(hay.indexOf(q)<0) return false;
     }
     return true;
@@ -780,7 +780,7 @@ function renderShared(){
   S.sharedPage = page;
   var rows = filtered.slice((page-1)*pageSize, page*pageSize);
 
-  h += '<div class="toolbar"><div class="search"><span class="i">⌕</span><input id="shared-q" placeholder="搜索昵称 / UID" value="'+esc(S.sharedQ||"")+'"></div>';
+  h += '<div class="toolbar"><div class="search"><span class="i">⌕</span><input id="shared-q" placeholder="搜索昵称 / UID / 归属用户" value="'+esc(S.sharedQ||"")+'"></div>';
   h += '<div class="chips">'+[["all","全部"],["autohome","汽车之家"],["dcd","懂车帝"]].map(function(c){
     return '<button class="chip'+(plat===c[0]?" on":"")+'" data-act="shared-plat" data-v="'+c[0]+'">'+c[1]+'</button>';
   }).join("")+'</div>';
@@ -791,7 +791,7 @@ function renderShared(){
     $("view").innerHTML = h; bindSharedSearch(); return;
   }
 
-  h += '<div class="card shared-tbl" style="overflow:auto"><table class="tbl"><thead><tr><th>平台</th><th>UID</th><th>昵称</th><th>状态</th><th>来源</th><th>更新时间</th><th>Cookie</th><th></th></tr></thead><tbody>';
+  h += '<div class="card shared-tbl" style="overflow:auto"><table class="tbl"><thead><tr><th>平台</th><th>UID</th><th>昵称</th><th>状态</th><th>来源</th><th>归属用户</th><th>更新时间</th><th>Cookie</th><th></th></tr></thead><tbody>';
   rows.forEach(function(a){
     var banned = String(a.ban||"")==="已禁言";
     var ck = String(a.cookie||"");
@@ -800,6 +800,7 @@ function renderShared(){
       + '<td>'+esc(sharedNick(a))+'</td>'
       + '<td>'+(banned?'<span style="color:#dc2626">已禁言</span>':'正常')+'</td>'
       + '<td>'+esc(a.source||"client")+'</td>'
+      + '<td>'+esc(a.ownerName||a.ownerId||"-")+'</td>'
       + '<td>'+fmtDT(a.updatedAt)+'</td>'
       + '<td class="mono">'+esc(maskCookie(ck))+'</td>'
       + '<td style="text-align:right;white-space:nowrap"><button class="btn sm ghost" data-act="open-shared" data-id="'+esc(a.id||"")+'">详情</button> '
@@ -813,7 +814,7 @@ function renderShared(){
     h += '<div class="scard"><div class="top"><span class="tag '+(a.platform==="autohome"?"on":"")+'">'+esc(sharedPlatName(a.platform))+'</span>'
       + '<span class="nm">'+esc(sharedNick(a))+'</span>'
       + (banned?'<span class="tag bad">已禁言</span>':'')+'</div>'
-      + '<div class="meta">UID：'+esc(a.uid||"—")+' · 更新：'+fmtDT(a.updatedAt)+' · Cookie：'+esc(maskCookie(a.cookie))+'</div>'
+      + '<div class="meta">UID：'+esc(a.uid||"—")+' · 归属：'+esc(a.ownerName||a.ownerId||"—")+' · 更新：'+fmtDT(a.updatedAt)+' · Cookie：'+esc(maskCookie(a.cookie))+'</div>'
       + '<div class="ops"><button class="btn sm ghost" data-act="open-shared" data-id="'+esc(a.id||"")+'">详情</button>'
       + '<button class="btn sm ghost" data-act="delete-shared" data-id="'+esc(a.id||"")+'">删除</button></div></div>';
   });
